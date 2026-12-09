@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+  <h1 class="text-xl font-bold">Dernières offres</h1>
+  {% include "_scan_status.html" %}
+</div>
+<form id="filters" class="flex flex-wrap gap-2 mb-4" hx-get="/offers" hx-target="#offers" hx-swap="outerHTML" hx-trigger="change">
+  <select name="category" class="border rounded-lg px-3 py-2 text-sm bg-white">
+    <option value="">Toutes les catégories</option>
+    {% for c in all_categories %}<option value="{{ c.id }}" {{ 'selected' if cat_filter == c.id }}>{{ c.name }}</option>{% endfor %}
+  </select>
+  <select name="site" class="border rounded-lg px-3 py-2 text-sm bg-white">
+    <option value="">Tous les sites</option>
+    {% for s in all_sites %}<option value="{{ s.id }}" {{ 'selected' if site_filter == s.id }}>{{ s.name }}</option>{% endfor %}
+  </select>
+</form>
+{% include "_offers.html" %}
+{% endblock %}

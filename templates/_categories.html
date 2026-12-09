@@ -1,0 +1,19 @@
+<section id="categories" class="bg-white border rounded-xl p-4 scroll-mt-16">
+  <h2 class="font-bold mb-3">Catégories</h2>
+  {% if cat_error %}<p class="mb-3 rounded-lg bg-red-50 text-red-700 px-3 py-2 text-sm">{{ cat_error }}</p>{% endif %}
+  <form hx-post="/settings/categories" hx-target="#categories" hx-swap="outerHTML" class="flex gap-2 mb-3 text-sm">
+    <input name="name" required placeholder="Nouvelle catégorie" class="flex-1 border rounded-lg px-3 py-2">
+    <button class="rounded-lg bg-indigo-600 text-white px-4 py-2 font-semibold">Ajouter</button>
+  </form>
+  <ul class="grid gap-2">
+    {% for c in categories %}
+    <li class="flex gap-2 text-sm">
+      <form hx-post="/settings/categories/{{ c.id }}" hx-target="#categories" hx-swap="outerHTML" class="flex flex-1 gap-2">
+        <input name="name" value="{{ c.name }}" class="flex-1 min-w-0 border rounded-lg px-3 py-1.5">
+        <button class="rounded-lg border px-3 py-1">Renommer</button>
+      </form>
+      <button hx-delete="/settings/categories/{{ c.id }}" hx-target="#categories" hx-swap="outerHTML" hx-confirm="Supprimer la catégorie « {{ c.name }} » ? (les envies et offres associées sont conservées)" class="rounded-lg border border-red-200 text-red-700 px-3 py-1">Supprimer</button>
+    </li>
+    {% endfor %}
+  </ul>
+</section>

@@ -1,0 +1,49 @@
+<section id="sites" class="bg-white border rounded-xl p-4 scroll-mt-16">
+  <h2 class="font-bold mb-1">Sites</h2>
+  <p class="text-sm text-slate-500 mb-3">Activez/désactivez chaque site, ajustez son URL de recherche (<code>{query}</code> = mot-clé) et testez-le.</p>
+  {% if site_error %}<p class="mb-3 rounded-lg bg-red-50 text-red-700 px-3 py-2 text-sm">{{ site_error }}</p>{% endif %}
+  <div class="flex items-center gap-2 mb-4 text-sm">
+    <label for="test-q">Requête de test :</label>
+    <input id="test-q" name="q" value="{{ test_query }}" class="border rounded-lg px-3 py-1.5 w-40">
+  </div>
+  <div class="grid gap-4">
+  {% for s in sites %}
+  <div class="border rounded-lg p-3 {{ '' if s.active else 'bg-slate-50' }}">
+    <div class="flex flex-wrap items-center gap-2">
+      <b>{{ s.name }}</b>
+      {% if s.parser == 'amazon' and not amazon_ok %}
+        <span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Amazon : identifiants manquants</span>
+        <a href="/readme#activer-amazon" class="text-xs text-indigo-600 underline">README › Activer Amazon</a>
+      {% elif s.status == 'error' %}
+        <span class="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700">⚠️ en erreur</span>
+      {% elif s.last_ok_at %}<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">OK</span>
+      {% else %}<span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">jamais testé</span>{% endif %}
+      <div class="ml-auto flex gap-2 text-sm">
+        {% if s.status == 'error' %}<button hx-post="/settings/sites/{{ s.id }}/reset" hx-target="#sites" hx-swap="outerHTML" class="rounded-lg border px-3 py-1">Réactiver</button>{% endif %}
+        <button hx-post="/settings/sites/{{ s.id }}/toggle" hx-target="#sites" hx-swap="outerHTML"
+                class="rounded-lg border px-3 py-1 {{ 'bg-emerald-50 border-emerald-300 text-emerald-800' if s.active else '' }}">{{ 'Actif' if s.active else 'Inactif' }}</button>
+        <button hx-post="/settings/sites/{{ s.id }}/test" hx-include="#test-q" hx-target="#test-{{ s.id }}" hx-indicator="#spin-{{ s.id }}"
+                class="rounded-lg border px-3 py-1 bg-indigo-50 border-indigo-200 text-indigo-800">{{ 'Tester Amazon' if s.parser == 'amazon' else 'Tester ce site' }}</button>
+      </div>
+    </div>
+    {% if s.status == 'error' and s.last_error %}<p class="text-xs text-red-700 mt-1">{{ s.last_error }}{% if s.cooldown_until %} — nouvel essai automatique après {{ s.cooldown_until|local('%d.%m %H:%M') }}{% endif %}</p>
+    {% elif s.last_error %}<p class="text-xs text-amber-700 mt-1">{{ s.last_error }}</p>{% endif %}
+    {% if s.parser != 'amazon' %}
+    <form hx-post="/settings/sites/{{ s.id }}/url" hx-target="#sites" hx-swap="outerHTML" class="mt-2 flex gap-2">
+      <input name="search_url_template" value="{{ s.search_url_template }}" class="flex-1 min-w-0 border rounded-lg px-3 py-1.5 text-xs font-mono">
+      <button class="rounded-lg border px-3 py-1 text-sm">Enregistrer</button>
+    </form>
+    {% endif %}
+    <span id="spin-{{ s.id }}" class="htmx-indicator text-xs text-slate-500">Recherche en cours… (peut prendre quelques secondes)</span>
+    <div id="test-{{ s.id }}">{% if test and test.site_id == s.id %}{% set t = test %}{% include "_site_test.html" %}{% endif %}</div>
+  </div>
+  {% endfor %}
+  </div>
+  <form hx-post="/settings/amazon" hx-target="#sites" hx-swap="outerHTML" class="mt-4 flex flex-wrap items-end gap-2 text-sm">
+    <label>Marge import Amazon (%)
+      <input name="margin" value="{{ margin }}" inputmode="decimal" class="block mt-1 border rounded-lg px-3 py-1.5 w-28"></label>
+    <button class="rounded-lg border px-3 py-1.5">Enregistrer</button>
+    <span class="text-xs text-slate-500 basis-full">Ajoutée au prix converti en CHF avant comparaison au prix max (livraison, TVA, douane).</span>
+    {% if margin_error %}<span class="text-red-700 basis-full">{{ margin_error }}</span>{% endif %}
+  </form>
+</section>

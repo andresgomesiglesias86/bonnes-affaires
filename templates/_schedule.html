@@ -1,0 +1,10 @@
+<section id="schedule" class="bg-white border rounded-xl p-4 scroll-mt-16">
+  <h2 class="font-bold mb-1">Horaires de scan</h2>
+  <p class="text-sm text-slate-500 mb-3">Heure de Zurich (Europe/Zurich). Laissez un champ vide pour supprimer un horaire.</p>
+  <form hx-post="/settings/schedule" hx-target="#schedule" hx-swap="outerHTML" class="flex flex-wrap items-end gap-3 text-sm">
+    {% for t in times %}<input type="time" name="times" value="{{ t }}" class="border rounded-lg px-3 py-2">{% endfor %}
+    <button class="rounded-lg bg-indigo-600 text-white px-4 py-2 font-semibold">Enregistrer</button>
+  </form>
+  {% if sched_error %}<p class="mt-2 text-sm text-red-700">{{ sched_error }}</p>{% endif %}
+  {% if sched_saved %}<p class="mt-2 text-sm text-emerald-700">✅ Horaires enregistrés et planificateur mis à jour.</p>{% endif %}
+</section>

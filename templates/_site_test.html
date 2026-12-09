@@ -1,0 +1,18 @@
+<div class="mt-2 text-sm">
+  {% if t.error %}<p class="rounded-lg bg-red-50 text-red-700 px-3 py-2">❌ {{ t.error }}</p>
+  {% elif not t.products %}<p class="rounded-lg bg-amber-50 text-amber-800 px-3 py-2">Aucun produit trouvé pour « {{ t.query }} » (page vide ou structure non reconnue).</p>
+  {% else %}
+  <p class="text-slate-500 mb-1">{{ t.products|length }} premier(s) résultat(s) pour « {{ t.query }} » :</p>
+  <ul class="divide-y border rounded-lg">
+    {% for p in t.products %}
+    <li class="p-2 flex gap-2 items-center">
+      {% if p.image %}<img src="{{ p.image }}" alt="" referrerpolicy="no-referrer" class="w-10 h-10 object-contain">{% endif %}
+      <a href="{{ p.url }}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-0 truncate hover:underline">{{ p.title }}</a>
+      {% if p.kind == 'auction' %}<span class="text-xs bg-amber-100 text-amber-800 rounded-full px-2">🔨 enchère{% if p.end_date %} · fin {{ p.end_date|local('%d.%m %H:%M') }}{% endif %}</span>{% endif %}
+      <b class="whitespace-nowrap">{{ p.price|chf if p.price else '?' }} CHF</b>
+      {% if p.orig_price %}<span class="text-xs text-slate-500 whitespace-nowrap">(≈ {{ '%.0f'|format(p.orig_price) }} € {{ p.orig_label }})</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>

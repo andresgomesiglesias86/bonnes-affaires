@@ -1,0 +1,13 @@
+services:
+  veille:
+    build: .
+    container_name: veille
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /app/data
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "8000:8000"   # sur un VPS public : mettez "127.0.0.1:8000:8000" et placez un reverse proxy HTTPS devant
+    shm_size: "512mb"   # Chromium

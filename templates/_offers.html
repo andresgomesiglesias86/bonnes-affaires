@@ -1,0 +1,26 @@
+<div id="offers" class="grid gap-3 sm:grid-cols-2"
+     hx-get="/offers" hx-trigger="scan-done from:body" hx-include="#filters" hx-swap="outerHTML">
+  {% for o in offers %}
+  {% set site = sites.get(o.site_id) %}
+  <article class="bg-white rounded-xl border p-3 flex gap-3">
+    {% if o.image %}<img src="{{ o.image }}" alt="" loading="lazy" referrerpolicy="no-referrer" class="w-20 h-20 object-contain rounded bg-slate-50 shrink-0">
+    {% else %}<div class="w-20 h-20 rounded bg-slate-100 shrink-0 grid place-items-center text-2xl">🛍️</div>{% endif %}
+    <div class="min-w-0 flex-1">
+      <a href="{{ o.url }}" target="_blank" rel="noopener noreferrer" class="font-medium text-sm leading-snug hover:underline line-clamp-2">{{ o.title }}</a>
+      <div class="mt-1 flex flex-wrap items-baseline gap-x-2">
+        <span class="text-lg font-bold text-emerald-700">{{ o.price|chf }} CHF</span>
+        {% if o.orig_price %}<span class="text-xs text-slate-500">≈ {{ '%.0f'|format(o.orig_price) }} € sur {{ o.orig_label }}</span>{% endif %}
+        {% if o.max_price %}<span class="text-xs text-slate-400">max {{ o.max_price|chf }}</span>{% endif %}
+      </div>
+      <div class="mt-1 flex flex-wrap gap-1 text-xs">
+        <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">{{ site.name if site else '?' }}</span>
+        {% if o.kind == 'auction' %}<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">🔨 Enchère{% if o.end_date %} · fin {{ o.end_date|local('%d.%m %H:%M') }}{% endif %}</span>{% endif %}
+        {% if o.category_id and categories.get(o.category_id) %}<span class="px-2 py-0.5 rounded-full bg-slate-100">{{ categories[o.category_id].name }}</span>{% endif %}
+        <span class="text-slate-400">détectée {{ o.detected_at|local }}</span>
+      </div>
+    </div>
+  </article>
+  {% else %}
+  <p class="text-slate-500 sm:col-span-2 py-8 text-center">Aucune offre pour l'instant. Ajoutez des envies puis lancez un scan.</p>
+  {% endfor %}
+</div>

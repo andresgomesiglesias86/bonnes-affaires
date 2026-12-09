@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-xl font-bold mb-3">Paramètres</h1>
+<nav class="flex flex-wrap gap-2 mb-5 text-sm">
+  {% for id, label in [('sites','Sites'),('links','Liens de recherche'),('categories','Catégories'),('schedule','Horaires'),('telegram','Telegram')] %}
+  <a href="#{{ id }}" class="px-3 py-1 rounded-full bg-white border hover:bg-slate-100">{{ label }}</a>{% endfor %}
+</nav>
+<div class="grid gap-6">
+  {% include "_sites.html" %}
+  {% include "_links.html" %}
+  {% include "_categories.html" %}
+  {% include "_schedule.html" %}
+  {% include "_telegram.html" %}
+</div>
+{% endblock %}

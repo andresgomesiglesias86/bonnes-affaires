@@ -1,0 +1,27 @@
+<section id="links" class="bg-white border rounded-xl p-4 scroll-mt-16">
+  <h2 class="font-bold mb-1">Liens de recherche personnalisés</h2>
+  <p class="text-sm text-slate-500 mb-3">Collez l'URL d'une recherche déjà filtrée sur le site (ex. Ricardo avec vos filtres). Le prix max est optionnel : vide = toutes les offres de la page.</p>
+  {% if link_error %}<p class="mb-3 rounded-lg bg-red-50 text-red-700 px-3 py-2 text-sm">{{ link_error }}</p>{% endif %}
+  <form hx-post="/settings/links" hx-target="#links" hx-swap="outerHTML" class="grid gap-2 sm:grid-cols-6 text-sm">
+    <input name="url" required placeholder="https://www.ricardo.ch/fr/s/ps5/?…" class="sm:col-span-6 border rounded-lg px-3 py-2">
+    <select name="site_id" required class="sm:col-span-2 border rounded-lg px-3 py-2 bg-white">
+      <option value="">Site…</option>{% for s in link_sites %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
+    <select name="category_id" class="sm:col-span-2 border rounded-lg px-3 py-2 bg-white">
+      <option value="">Catégorie…</option>{% for c in link_categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select>
+    <input name="max_price" inputmode="decimal" placeholder="Prix max CHF" class="sm:col-span-1 border rounded-lg px-3 py-2">
+    <input name="label" placeholder="Libellé" class="sm:col-span-3 border rounded-lg px-3 py-2">
+    <button class="sm:col-span-3 rounded-lg bg-indigo-600 text-white px-4 py-2 font-semibold">Ajouter le lien</button>
+  </form>
+  <ul class="mt-4 grid gap-2">
+    {% for l in links %}
+    <li class="border rounded-lg p-2 flex flex-wrap items-center gap-2 text-sm {{ '' if l.active else 'opacity-60' }}">
+      <div class="min-w-0 flex-1">
+        <div class="font-medium">{{ l.label or 'Sans libellé' }} <span class="text-xs text-slate-500">· {{ site_names.get(l.site_id, '?') }}{% if l.category_id %} · {{ cat_names.get(l.category_id, '') }}{% endif %}{% if l.max_price %} · ≤ {{ l.max_price|chf }} CHF{% endif %}</span></div>
+        <a href="{{ l.url }}" target="_blank" rel="noopener noreferrer" class="block truncate text-xs text-indigo-600 hover:underline">{{ l.url }}</a>
+      </div>
+      <button hx-post="/settings/links/{{ l.id }}/toggle" hx-target="#links" hx-swap="outerHTML" class="rounded-lg border px-3 py-1">{{ 'Actif' if l.active else 'Inactif' }}</button>
+      <button hx-delete="/settings/links/{{ l.id }}" hx-target="#links" hx-swap="outerHTML" hx-confirm="Supprimer ce lien ?" class="rounded-lg border border-red-200 text-red-700 px-3 py-1">Supprimer</button>
+    </li>
+    {% else %}<li class="text-slate-400 text-sm">Aucun lien.</li>{% endfor %}
+  </ul>
+</section>

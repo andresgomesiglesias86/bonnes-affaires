@@ -1,0 +1,13 @@
+<div id="scan-status" class="flex flex-wrap items-center gap-3"
+     {% if running %}hx-get="/scan/status" hx-trigger="load delay:2s" hx-swap="outerHTML"{% endif %}>
+  <button hx-post="/scan" hx-target="#scan-status" hx-swap="outerHTML" {{ 'disabled' if running }}
+          class="rounded-lg px-4 py-2 text-sm font-semibold text-white {{ 'bg-slate-400 cursor-wait' if running else 'bg-indigo-600 hover:bg-indigo-700' }}">
+    {{ '⏳ Scan en cours…' if running else '🔄 Scanner maintenant' }}
+  </button>
+  <span class="text-sm text-slate-500">
+    {% if last_scan %}Dernier scan : <b>{{ last_scan.started_at|local }}</b>
+      {% if last_scan.status == 'running' %}(en cours){% elif last_scan.status == 'ok' %}· ✅ {{ last_scan.new_offers }} nouvelle(s) offre(s)
+      {% elif last_scan.status == 'partial' %}· ⚠️ avec erreurs{% else %}· ❌ échec{% endif %}
+    {% elif not running %}Aucun scan effectué pour l'instant.{% endif %}
+  </span>
+</div>

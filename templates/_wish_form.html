@@ -1,0 +1,28 @@
+{# Formulaire d'ajout / de modification. Variables : w (None pour un ajout), categories, sites #}
+<form {% if w %}hx-post="/wishes/{{ w.id }}"{% else %}hx-post="/wishes"{% endif %} hx-target="#wish-list" hx-swap="innerHTML"
+      class="bg-white border rounded-xl p-4 grid gap-3 sm:grid-cols-6">
+  <label class="sm:col-span-3 text-sm">Produit recherché
+    <input name="keyword" required value="{{ w.keyword if w }}" placeholder="ex. PlayStation 5 Slim" class="mt-1 w-full border rounded-lg px-3 py-2"></label>
+  <label class="sm:col-span-1 text-sm">Prix max (CHF)
+    <input name="max_price" required inputmode="decimal" value="{{ w.max_price if w }}" placeholder="450" class="mt-1 w-full border rounded-lg px-3 py-2"></label>
+  <label class="sm:col-span-2 text-sm">Catégorie
+    <select name="category_id" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
+      <option value="">—</option>
+      {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if w and w.category_id == c.id }}>{{ c.name }}</option>{% endfor %}
+    </select></label>
+  <label class="sm:col-span-6 text-sm">Mots à exclure <span class="text-slate-400">(séparés par des virgules)</span>
+    <input name="exclude_words" value="{{ w.exclude_words if w }}" placeholder="occasion, coque, manette" class="mt-1 w-full border rounded-lg px-3 py-2"></label>
+  <fieldset class="sm:col-span-6 text-sm">
+    <legend class="mb-1">Sites ciblés <span class="text-slate-400">(tous par défaut)</span></legend>
+    <div class="flex flex-wrap gap-x-4 gap-y-1">
+      {% for s in sites %}
+      {% set on = (not w) or (not w.site_ids) or (s.id|string in w.site_ids.split(',')) %}
+      <label class="inline-flex items-center gap-1"><input type="checkbox" name="site_ids" value="{{ s.id }}" {{ 'checked' if on }}> {{ s.name }}</label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <div class="sm:col-span-6 flex gap-2">
+    <button class="rounded-lg bg-indigo-600 text-white px-4 py-2 text-sm font-semibold hover:bg-indigo-700">{{ 'Enregistrer' if w else 'Ajouter' }}</button>
+    {% if w %}<button type="button" hx-get="/wishes/list" hx-target="#wish-list" class="rounded-lg border px-4 py-2 text-sm">Annuler</button>{% endif %}
+  </div>
+</form>
